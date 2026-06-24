@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>🐔🐶 Teme cu Găini și Cățeluși</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: linear-gradient(to bottom, #87CEEB, #98FB98);
+        margin: 0;
+        padding: 20px;
+        overflow: hidden;
+    }
+    h1 { font-size: 42px; color: #FF4500; margin: 10px; }
+    
+    .question { font-size: 48px; margin: 25px 0; min-height: 90px; }
+    .answers {
+        display: flex;
+        justify-content: center;
+        gap: 25px;
+        margin: 35px 0;
+        flex-wrap: wrap;
+    }
+    .answer {
+        width: 145px;
+        height: 105px;
+        font-size: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 20px;
+        cursor: pointer;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+    .answer:active { transform: scale(0.85); }
+    .correct { background: #32CD32; color: white; }
+    .wrong { background: #FF4500; color: white; }
+
+    .info { font-size: 26px; margin: 8px; }
+    #message { font-size: 34px; min-height: 90px; margin: 15px; }
+    button { 
+        font-size: 22px; padding: 12px 25px; margin: 8px; 
+        border-radius: 15px; cursor: pointer; 
+    }
+    .smart-btn {
+        background: #FFD700;
+        font-size: 24px;
+        padding: 15px 30px;
+        font-weight: bold;
+    }
+    
+    #story { 
+        max-width: 720px; margin: 20px auto; padding: 25px; 
+        background: white; border-radius: 20px; display: none; 
+        text-align: left; font-size: 21px; line-height: 1.6;
+    }
+</style>
+</head>
+<body>
+
+<h1>🐔🐶 Salvăm Găinile și Cățelușii! 🐶🐔</h1>
+
+<div class="info" id="score">Scor: 0</div>
+<div class="info" id="animals">Vieți: 🐔🐔🐶🐔🐶</div>
+<div class="info" id="level">Nivel: 1 • Clasa 1</div>
+
+<div class="question" id="question"></div>
+<div class="answers" id="answers"></div>
+<div id="message"></div>
+
+<div style="margin: 25px 0;">
+    <button onclick="showJoke()">😂 Glumă Random</button>
+    <button onclick="showDailyStory()">📖 Povestea Zilnică</button>
+    <button class="smart-btn" onclick="toggleSmartMode()">🧠 Mă simt isteț!</button>
+</div>
+
+<div id="story"></div>
+
+<script>
+// Variabile joc
+let score = 0;
+let lives = 5;
+let level = 1;
+let answered = 0;
+let isSmartMode = false;
+
+// Glume
+const jokes = [
+    "De ce nu joacă elefantul fotbal? Fiindcă se teme să nu strivească mingea! 🐘",
+    "Ce face un cățel când îi e frig? Se bagă în coada lui! 🐶",
+    "De ce merge găina la școală? Ca să învețe să facă 'cocoș' la matematică! 🐔",
+    "Ce zice un copac altui copac? Îmi ești foarte drag! 🌳",
+    "De ce poartă melcul casa după el? Fiindcă i-e frică de hoți! 🐌",
+    "Ce face o carte în frigider? Se răcește povestea! 📖",
+    "De ce sunt fantomele mincinoase? Pentru că le vezi prin ele! 👻",
+    "Ce cade din cer dar nu se lovește? Ploaia! ☔",
+    "Ce zice un perete altui perete? Ne vedem la colț! 🧱",
+    "De ce a traversat puiul strada? Ca să ajungă pe partea cealaltă! 🐔",
+    "De ce poartă vaca clopoțel? Pentru că nu are telefon! 🐮",
+    "Ce zice un zero unui opt? Frumoasă centură ai! 0️⃣"
+];
+
+// Povești
+const stories = [
+    { title: "Iepurașul Curajos", text: "A fost odată un iepuraș mic care se temea de tot. Când a venit lupul, el a rămas și a făcut zgomot mare. Lupul a fugit! De atunci toți l-au numit Iepurașul Curajos." },
+    { title: "Găinușa Roșie", text: "Găinușa Roșie a plantat singură semințe, a udat, a cules și a făcut pâine. Prietenii care nu au ajutat nu au primit pâine. Morala: Cine muncește, acela mănâncă." },
+    { title: "Cățelușul Pierdut", text: "Un cățeluș s-a rătăcit. A întâlnit o broască bătrână care l-a învățat să se ghideze după stele. A ajuns acasă și a învățat să nu renunțe niciodată." },
+    { title: "Băiețelul Generos", text: "Radu avea 6 mere. A dat câte 2 la doi prieteni triști. A rămas cu 2 mere, dar era cel mai fericit copil din sat." }
+];
+
+function getDailyStory() {
+    return stories[Math.floor(Math.random() * stories.length)];
+}
+
+function createConfetti() {
+    for (let i = 0; i < 25; i++) {
+        const c = document.createElement('div');
+        c.textContent = ['🎉','⭐','🐔','🐶'][Math.floor(Math.random()*4)];
+        c.style.position = 'fixed';
+        c.style.left = Math.random()*100 + 'vw';
+        c.style.top = '-50px';
+        c.style.fontSize = '30px';
+        c.style.animation = `fall ${2.5 + Math.random()*2}s linear forwards`;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 5000);
+    }
+}
+
+function animateAnimals() {
+    const div = document.getElementById('animals');
+    div.classList.add('jump');
+    setTimeout(() => div.classList.remove('jump'), 700);
+}
+
+function toggleSmartMode() {
+    isSmartMode = !isSmartMode;
+    document.getElementById('level').textContent = isSmartMode ? 
+        "Nivel: 1 • Clasa a 2-a 🧠" : "Nivel: 1 • Clasa 1";
+    newQuestion();
+}
+
+// Generare întrebare
+function newQuestion() {
+    let questionText = "";
+    let correct = 0;
+    let options = [];
+
+    if (!isSmartMode) {
+        // Clasa 1
+        const type = Math.random();
+        if (type < 0.4) {
+            let a = Math.floor(Math.random()*12) + 4;
+            let b = Math.floor(Math.random()*8) + 2;
+            questionText = Math.random() > 0.5 ? `${a} + ${b} = ?` : `${a+b} - ${b} = ?`;
+            correct = a + b;
+        } else if (type < 0.7) {
+            let count = Math.floor(Math.random()*14) + 5;
+            questionText = `Câte animale sunt aici?<br>${'🐔'.repeat(5)}${'🐶'.repeat(count-5)}`;
+            correct = count;
+        } else {
+            let initial = Math.floor(Math.random()*8)+5;
+            let venit = Math.floor(Math.random()*5)+2;
+            questionText = `Aveai ${initial} animale.<br>Au venit încă ${venit}.<br>Câte ai acum?`;
+            correct = initial + venit;
+        }
+    } else {
+        // Clasa a 2-a
+        const type = Math.random();
+        if (type < 0.45) {
+            let a = Math.floor(Math.random()*35) + 25;
+            let b = Math.floor(Math.random()*15) + 6;
+            questionText = `${a} + ${b} = ?`;
+            correct = a + b;
+        } else if (type < 0.7) {
+            let a = Math.floor(Math.random()*50) + 30;
+            let b = Math.floor(Math.random()*18) + 8;
+            questionText = `${a} - ${b} = ?`;
+            correct = a - b;
+        } else {
+            let a = [2,3,5,10][Math.floor(Math.random()*4)];
+            let b = Math.floor(Math.random()*9) + 2;
+            questionText = `${a} × ${b} = ?`;
+            correct = a * b;
+        }
+    }
+
+    document.getElementById('question').innerHTML = questionText;
+
+    options = [correct];
+    while (options.length < 3) {
+        let wrong = correct + Math.floor(Math.random()*12) - 6;
+        if (wrong > 0 && !options.includes(wrong)) options.push(wrong);
+    }
+    options.sort(() => Math.random() - 0.5);
+
+    const container = document.getElementById('answers');
+    container.innerHTML = '';
+    options.forEach(ans => {
+        const div = document.createElement('div');
+        div.className = 'answer';
+        div.textContent = ans;
+        div.onclick = () => checkAnswer(ans, correct, div);
+        container.appendChild(div);
+    });
+}
+
+function checkAnswer(selected, correct, element) {
+    answered++;
+    if (selected === correct) {
+        score += isSmartMode ? 15 : 10;
+        element.classList.add('correct');
+        document.getElementById('message').innerHTML = '🎉 Bravo! Ești foarte isteț!';
+        createConfetti();
+        animateAnimals();
+    } else {
+        lives--;
+        element.classList.add('wrong');
+        document.getElementById('message').innerHTML = '😭 Hoțul a furat un animal!';
+    }
+
+    updateInfo();
+
+    setTimeout(() => {
+        if (lives <= 0) endGame();
+        else {
+            document.getElementById('message').innerHTML = '';
+            newQuestion();
+        }
+    }, 1300);
+}
+
+function updateInfo() {
+    let txt = '';
+    const pets = ['🐔','🐶'];
+    for (let i = 0; i < lives; i++) txt += pets[i % 2];
+    document.getElementById('score').textContent = `Scor: ${score}`;
+    document.getElementById('animals').innerHTML = `Vieți: ${txt}`;
+}
+
+function endGame() {
+    document.body.innerHTML = `
+        <div style="margin-top:120px;">
+            <h1>😭 S-a terminat jocul!</h1>
+            <h2>Hoțul a furat toate animalele...</h2>
+            <p style="font-size:48px;">Scor final: ${score}</p>
+            <button onclick="location.reload()" style="font-size:30px; padding:20px 40px;">Joacă din nou</button>
+        </div>`;
+}
+
+function showJoke() {
+    document.getElementById('message').innerHTML = jokes[Math.floor(Math.random() * jokes.length)];
+}
+
+function showDailyStory() {
+    const story = getDailyStory();
+    document.getElementById('story').innerHTML = `
+        <h2>${story.title}</h2>
+        <p>${story.text}</p>
+        <br><button onclick="document.getElementById('story').style.display='none'">Închide povestea</button>`;
+    document.getElementById('story').style.display = 'block';
+}
+
+// Pornire
+updateInfo();
+newQuestion();
+</script>
+</body>
+</html>
